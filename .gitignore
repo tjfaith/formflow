@@ -1,0 +1,36 @@
+cat > .gitignore <<'EOF'
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Next.js
+.next/
+out/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+
+# Coverage
+coverage/
+
+# Temporary files
+tmp/
+temp/
+EOF
