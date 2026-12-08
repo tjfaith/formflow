@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   /* config options here */
   allowedDevOrigins: ["172.28.64.1"],
   async rewrites() {

@@ -5,7 +5,7 @@ import { prisma } from "../config/database";
 // CREATE FORM
 export const createForm = async (req: Request, res: Response) => {
   try {
-    const { title, description } = req.body as {
+    const { title, description } = (req.body ?? {}) as {
       title?: unknown;
       description?: unknown;
     };
@@ -17,6 +17,13 @@ export const createForm = async (req: Request, res: Response) => {
       });
     }
 
+    if (title.trim().length > 120) {
+      return res.status(400).json({
+        success: false,
+        message: "Title must be 120 characters or fewer",
+      });
+    }
+
     if (
       description !== undefined &&
       description !== null &&
@@ -25,6 +32,13 @@ export const createForm = async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         message: "Description must be a string",
+      });
+    }
+
+    if (typeof description === "string" && description.trim().length > 1000) {
+      return res.status(400).json({
+        success: false,
+        message: "Description must be 1000 characters or fewer",
       });
     }
 
@@ -117,7 +131,7 @@ export const updateForm = async (
 ) => {
   try {
     const { id } = req.params;
-    const { title, description } = req.body as {
+    const { title, description } = (req.body ?? {}) as {
       title?: unknown;
       description?: unknown;
     };
@@ -142,6 +156,13 @@ export const updateForm = async (
       });
     }
 
+    if (typeof title === "string" && title.trim().length > 120) {
+      return res.status(400).json({
+        success: false,
+        message: "Title must be 120 characters or fewer",
+      });
+    }
+
     if (
       description !== undefined &&
       description !== null &&
@@ -150,6 +171,13 @@ export const updateForm = async (
       return res.status(400).json({
         success: false,
         message: "Description must be a string or null",
+      });
+    }
+
+    if (typeof description === "string" && description.trim().length > 1000) {
+      return res.status(400).json({
+        success: false,
+        message: "Description must be 1000 characters or fewer",
       });
     }
 

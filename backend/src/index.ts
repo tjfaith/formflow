@@ -10,6 +10,7 @@ dotenv.config();
 const app = express();
 
 const PORT: number = Number(process.env.PORT) || 5000;
+const APP_VERSION = process.env.APP_VERSION || "development";
 
 // Security middleware
 app.use(helmet());
@@ -28,7 +29,7 @@ app.get("/", (_req: Request, res: Response) => {
   res.json({
     success: true,
     message: "Welcome to FormFlow API",
-    version: "1.0.0",
+    version: APP_VERSION,
   });
 });
 
@@ -38,6 +39,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
     success: true,
     message: "FormFlow API is healthy",
     service: "backend",
+    version: APP_VERSION,
     timestamp: new Date().toISOString(),
   });
 });
@@ -51,6 +53,7 @@ app.get("/api/db-check", async (_req: Request, res: Response) => {
       success: true,
       message: "Database connection successful",
       database: "PostgreSQL",
+      version: APP_VERSION,
       totalForms: formCount,
       timestamp: new Date().toISOString(),
     });

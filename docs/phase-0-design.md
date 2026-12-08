@@ -1,157 +1,56 @@
+# Phase 0 design worksheet — FormFlow
 
-# FormFlow – Phase 0 Design Worksheet
+## 2.1 Tier boundaries
 
-## 1. Project Overview
+| Tier | Owns | Boundary and reason |
+| --- | --- | --- |
+| Frontend | Next.js UI, browser assets, same-origin `/api` proxy | The only public entry point, bound to VM port 80. It can be changed without rebuilding the API or database. It has no database credentials. |
+| Backend | Express routes, validation, Prisma, schema migrations | Serves the frontend over the private Compose network and is not published to the host. Separating it keeps DB access and application logic off the public edge. |
+| Database | PostgreSQL form records and persistent Docker volume | Owns durable state independently of disposable frontend/backend containers. It is not published to the host or internet. |
 
-Project: Dockerized 3-Tier App with Full CI/CD
+```text
+Browser -> VM public IP:80 -> frontend -> backend:5000 -> postgres:5432
+                                  private Compose network
+```
 
-Application: FormFlow
+This is a single-VM design because the founder does not want a second full staging environment. Automated builds, health checks, smoke checks, and a prior-image rollback reduce deployment risk within that budget. It does not provide high availability if the VM itself fails.
 
-Architecture:
-- Frontend: Next.js + TypeScript
-- Backend: Express.js + TypeScript
-- Database: PostgreSQL
-- ORM: Prisma
+## 2.2 Versioning, live-version proof, rollback
 
-Infrastructure:
-- Docker
-- Docker Compose
-- Docker Hub
-- GitHub Actions
-- Azure Linux Virtual Machine
+Every commit deployed from `main` produces **two image tags with the same full 40-character Git SHA**:
 
-## 2.1 Tier Boundaries
+```text
+<Docker Hub username>/formflow-frontend:git-<full SHA>
+<Docker Hub username>/formflow-backend:git-<full SHA>
+```
 
-### Tier 1 – Frontend
-Technology: Next.js + TypeScript
+GitHub Actions builds and pushes these tags; no `latest` tag is used. The matching SHA ties the two images to one source revision. Enable immutable tag settings in Docker Hub if available. The workflow has one production concurrency group so deployments do not overlap. The PostgreSQL image is pinned to the `17-alpine` version family; for stronger supply-chain reproducibility, pin its digest before the final demo and plan updates separately.
 
-Responsibilities:
-- User interface
-- Forms dashboard
-- Form creation and editing
-- Form listing and management
-- Communicating with the backend API
+The VM stores non-secret `IMAGE_TAG=git-<SHA>` in `/opt/formflow/release.env`. The deployment script changes this file only after both images are pulled and records successful/failed releases in `deployment-history.log`. `scripts/status.sh` prints that declared tag **and** inspects the actual running frontend/backend container image references and image IDs; it also reads the API-reported version. A file alone is not proof that the containers are running that version, which is why status checks both.
 
-Container:
-formflow-frontend
+Rollback steps:
 
-### Tier 2 – Backend
-Technology: Express.js + TypeScript
+1. Find the prior known-good full SHA in `deployment-history.log` or the successful GitHub Actions run.
+2. Run `bash scripts/status.sh` and save its output.
+3. Run `bash scripts/rollback.sh git-<prior SHA>` on the VM. This pulls both old images, changes `release.env`, replaces the application containers, waits for database/API/frontend health, and checks HTTP endpoints. It does **not** delete the PostgreSQL volume.
+4. Run `bash scripts/status.sh` again; match both actual image tags and IDs to the target release, then load the public IP on port 80 and test a form.
+5. Save before/after screenshots, command logs, and the new history entry. If a normal deployment fails, `deploy.sh` automatically attempts this same restoration using the previously recorded tag and leaves the workflow red.
 
-Responsibilities:
-- REST API
-- Request validation
-- Business logic
-- Database communication
-- Error handling
+Image rollback does not roll back schema migrations or lost data. Migrations must be additive/backward compatible until the demo; take a database backup before any destructive schema change. There is a short replacement window on this one-VM design, not a zero-downtime guarantee.
 
-ORM: Prisma
+## 2.3 Secrets handling plan
 
-Container:
-formflow-backend
+| Secret or configuration | Location | Why |
+| --- | --- | --- |
+| PostgreSQL password | VM `/opt/formflow/.env`, mode 600; local ignored `.env` | Passed into PostgreSQL and used to construct the backend's `DATABASE_URL`. Generate a random hex value so URL encoding is unambiguous. |
+| Docker Hub access token | GitHub Actions secret `DOCKERHUB_TOKEN` | Allows CI to push the two repositories. Public images need no registry credential on the VM. |
+| VM SSH private key | GitHub Actions secret `VM_SSH_KEY`; operator's private key store | Allows automated deployment and operator login. Only the public key is installed on the VM. |
+| VM SSH host key | GitHub Actions secret `VM_KNOWN_HOSTS` (not confidential) | Pins the destination to prevent connecting to an impostor host. |
+| Docker Hub username, VM host/IP, VM user | GitHub Actions variables; Docker Hub username also in VM `.env` | These are configuration values, not secrets. |
+| External API keys | None in the current application | Add a GitHub/VM secret only if a future feature needs one. Never add it to frontend assets. |
 
-### Tier 3 – Database
-Technology: PostgreSQL
+No secret is hardcoded in a Dockerfile, workflow, source file, or committed to the repository. `.env`, `release.env`, private keys, generated outputs, and logs are Git ignored. The VM never stores the Docker Hub push token because it pulls public images. The browser never receives database credentials.
 
-Responsibilities:
-- Persistent storage
-- Form records
-- Database transactions
-- Data integrity
+## Build alignment
 
-Container:
-formflow-postgres
-
-### Why separate the tiers?
-
-Each tier has a distinct responsibility.
-
-Separating them allows independent development, deployment,
-scaling and maintenance.
-
-It also prevents application logic from being tightly
-coupled to the database infrastructure.
-
-## 2.2 Versioning and Tagging Strategy
-
-We will use immutable Git commit SHA tags for Docker images.
-
-Example:
-
-formflow-frontend:git-a1b2c3d
-formflow-backend:git-a1b2c3d
-
-Both images will use the same Git commit identifier
-for each application release.
-
-We will also support semantic release tags:
-
-v1.0.0
-v1.1.0
-v1.2.0
-
-We will not push unversioned latest tags.
-
-### Identifying the production version
-
-The production VM will maintain a deployment environment
-file containing the exact image tag currently deployed.
-
-The running containers will also expose their image tags
-through Docker inspection.
-
-GitHub Actions deployment logs will record:
-- Git commit SHA
-- Image tags
-- Deployment result
-- Deployment timestamp
-
-### Rollback procedure
-
-1. Identify the currently deployed image tags.
-2. Identify the previous known-good release.
-3. Update the deployment environment file to the
-   previous image tags.
-4. Pull the previous Docker images.
-5. Restart the application using Docker Compose.
-6. Verify frontend, backend and database health.
-7. Record rollback evidence and screenshots.
-
-Database migrations will be designed with backward
-compatibility in mind to avoid breaking older application
-versions during rollback.
-
-## 2.3 Secrets Handling Plan
-
-### Required secrets
-
-- PostgreSQL username
-- PostgreSQL password
-- Database connection URL
-- Docker Hub username
-- Docker Hub access token
-- Azure VM SSH private key
-- Azure VM public IP or hostname
-
-### Local development
-
-Secrets will be stored in environment files excluded
-from Git using .gitignore.
-
-### GitHub Actions
-
-Deployment secrets will be stored in GitHub Actions
-repository secrets.
-
-### Production VM
-
-Production environment variables will be stored in a
-restricted environment file on the Linux VM.
-
-### Security rules
-
-- Never hardcode secrets in Dockerfiles.
-- Never commit .env files.
-- Never expose database credentials in frontend code.
-- Never expose PostgreSQL directly to the public internet.
-- Use restricted access to production credentials.
+The implementation follows the three-tier, SHA-tagged, single-VM design above. The deployment workflow transfers only version-controlled Compose and script files automatically over SSH; this is intentional automation, not the previous untracked manual file-copy process. The database uses a persistent named volume and is never re-created with `down -v` during deploy or rollback.
