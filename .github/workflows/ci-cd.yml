@@ -82,6 +82,7 @@ jobs:
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build and push backend
         if: steps.backend-image.outputs.exists != 'true'
         uses: docker/build-push-action@v7
