@@ -49,6 +49,21 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml down
 
 Do not run `down -v` unless you intentionally want to erase the database. On Windows PowerShell, use `Copy-Item .env.example .env` and `Invoke-WebRequest http://localhost/api/health`.
 
+### Run the API and UI with npm
+
+The backend's local `DATABASE_URL` points to PostgreSQL on `localhost:5433`. Start the database container before running `npm run dev` in `backend/`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d postgres --wait
+cd backend
+npx prisma migrate deploy
+npm run dev
+```
+
+Run `npm run dev` separately in `frontend/`. The local Compose override publishes PostgreSQL only on `127.0.0.1:5433`; keep the password in `backend/.env` equal to `POSTGRES_PASSWORD` in the root `.env`.
+
+On Windows, an existing local cluster in `tmp/postgres-data` can be restarted after a reboot with `powershell -ExecutionPolicy Bypass -File scripts/start-local-db.ps1`. Keep that data directory if you want to retain local forms.
+
 ## Azure setup: what to do next
 
 The following steps are for **your later cloud setup**. No Azure VM, Docker Hub push, GitHub deployment, or real rollback evidence has been created by this repository preparation.
