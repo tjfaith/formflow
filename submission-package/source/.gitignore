@@ -1,0 +1,29 @@
+# Dependencies and generated output
+node_modules/
+.next/
+dist/
+build/
+out/
+coverage/
+backend/src/generated/
+
+# Local and production secrets
+.env
+.env.*
+!.env.example
+release.env*
+deployment.lock
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+tmp/
+temp/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

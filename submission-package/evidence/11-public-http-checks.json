@@ -1,0 +1,24 @@
+﻿{
+    "checkedAtUtc":  "2026-12-09T09:23:51.6374214Z",
+    "publicUrl":  "http://102.37.20.21/",
+    "rootHttpStatus":  200,
+    "health":  {
+                   "success":  true,
+                   "message":  "FormFlow API is healthy",
+                   "service":  "backend",
+                   "version":  "git-952463923b1cf5e634e07ce468549afc457ef8a6",
+                   "timestamp":  "2026-12-09T09:23:54.486Z"
+               },
+    "database":  {
+                     "success":  true,
+                     "message":  "Database connection successful",
+                     "database":  "PostgreSQL",
+                     "version":  "git-952463923b1cf5e634e07ce468549afc457ef8a6",
+                     "totalForms":  2,
+                     "timestamp":  "2026-12-09T09:23:54.783Z"
+                 },
+    "formsRequest":  {
+                         "success":  true,
+                         "count":  2
+                     }
+}

@@ -1,0 +1,11 @@
+﻿diff --git a/frontend/Dockerfile b/frontend/Dockerfile
+index bbe4f50..749309b 100644
+--- a/frontend/Dockerfile
++++ b/frontend/Dockerfile
+@@ -18,4 +18,5 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
+ COPY --from=build --chown=node:node /app/public ./public
+ USER node
+ EXPOSE 3000
+-CMD ["node", "server.js"]
++# TEMPORARY ROLLBACK TEST: restore CMD ["node", "server.js"] after the test.
++CMD ["node", "-e", "process.exit(1)"]
