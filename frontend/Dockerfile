@@ -18,5 +18,4 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
-# TEMPORARY ROLLBACK TEST: restore CMD ["node", "server.js"] after the test.
-CMD ["node", "-e", "process.exit(1)"]
+CMD ["node", "server.js"]
