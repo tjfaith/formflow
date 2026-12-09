@@ -1,0 +1,26 @@
+﻿{
+    "checkedAtUtc":  "2026-12-09T14:43:31.8169097Z",
+    "repository":  {
+                       "url":  "https://github.com/tjfaith/formflow",
+                       "unauthenticatedGitHubApiHttp":  200,
+                       "visibility":  "public",
+                       "defaultBranch":  "main",
+                       "htmlHttp":  200
+                   },
+    "liveApp":  {
+                    "url":  "http://102.37.20.21",
+                    "overviewHttp":  200,
+                    "formsPageHttp":  200,
+                    "healthSuccess":  true,
+                    "apiVersion":  "git-7352caef58c123a67a8128c1be411094b360bd0c",
+                    "databaseCheckSuccess":  true,
+                    "formsCount":  3,
+                    "demoFormId":  "cmxg8lnak000018noong97gj9",
+                    "demoFormPersistedInFreshGet":  true
+                },
+    "limitations":  [
+                        "In-app browser automation was unavailable; no new UI screenshot was captured.",
+                        "SSH from this shell stopped at host-key verification; VM status uses saved evidence screenshots.",
+                        "The actual reviewer presentation remains to be performed by the presenter."
+                    ]
+}

@@ -1,20 +1,20 @@
 # Submission checklist status
 
-Mapped from pages 4-7 of `reference/Capstone Project Brief.pdf`. The compulsory FormFlow Dockerized three tier project applies to every group. Other group-only projects in the packet are outside this package.
+Mapped from pages 4-7 of the Capstone Project Brief. The compulsory FormFlow Dockerized three tier project applies to every group. Other group-only projects in the packet are outside this package.
 
 | Requirement | Status | Package evidence or action |
 | --- | --- | --- |
-| GitHub repository with clear source structure and all code/scripts in one link | Prepared | `https://github.com/tjfaith/formflow`; `source/` contains the tracked app and deployment files. Confirm reviewer access to the repository. |
-| Architecture, configuration, and deployment documentation | Prepared | `REPORT.md`, `source/README.md`, `source/docs/phase-0-design.md` |
-| Phase 0 tier boundaries, tagging strategy, secrets plan | Prepared | `source/docs/phase-0-design.md` |
-| Frontend/backend Dockerfiles and three-service Compose | Prepared | `source/frontend/Dockerfile`, `source/backend/Dockerfile`, `source/docker-compose.yml` |
-| GitHub Actions build, push, and SSH deploy pipeline | Prepared in code | `source/.github/workflows/ci-cd.yml`; a successful production run capture is still required. |
-| Versioned Docker Hub image tags | Prepared in code | SHA tagging in workflow and worksheet; add actual image-tag screenshots. |
-| Linux VM publicly reachable by IP on port 80 without a port suffix | Not verified | Add public URL/IP and a browser screenshot with address bar visible. |
-| Successful deployment and functioning app | Not verified | Add VM status output, successful workflow run, live UI with a persisted form, and API health checks. |
-| Documented, performed rollback with screenshot/log proof | Not verified | Add before/after `status.sh`, rollback output or failed-deploy auto-restore output, and public UI verification. Local script test is only supporting evidence. |
-| Incident report: symptom, investigation, root cause, fix/proof, design reflection | Incomplete | Complete `source/docs/incident-report.md` from actual VM evidence; do not submit it as a finished incident report yet. |
-| Screenshots illustrating the build and deployment process | Incomplete | Follow `evidence/PRODUCTION_EVIDENCE.md`. |
-| Live demo and explanation of design choices/challenges/solutions | Prepared as runbook | `DEMO_GUIDE.md`; perform with a working public URL. |
+| GitHub repository with clear source structure and all code/scripts in one link | Public access verified | `https://github.com/tjfaith/formflow` returned HTTP 200 without authentication; GitHub's unauthenticated API reports `visibility: public`, `private: false`, and default branch `main`. `evidence/12-live-demo-rehearsal.json` records the check. Local documentation/evidence edits still need publishing if reviewers must see them on GitHub. |
+| Architecture, configuration, and deployment documentation | Prepared | `REPORT.md`, `PHASE_0_DESIGN.md`, and the [repository README](https://github.com/tjfaith/formflow#readme) |
+| Phase 0 tier boundaries, tagging strategy, secrets plan | Prepared | `PHASE_0_DESIGN.md` |
+| Frontend/backend Dockerfiles and three-service Compose | Prepared | [Frontend Dockerfile](https://github.com/tjfaith/formflow/blob/main/frontend/Dockerfile), [backend Dockerfile](https://github.com/tjfaith/formflow/blob/main/backend/Dockerfile), and [Compose file](https://github.com/tjfaith/formflow/blob/main/docker-compose.yml) |
+| GitHub Actions build, push, and SSH deploy pipeline | Verified by screenshots | [Workflow](https://github.com/tjfaith/formflow/blob/main/.github/workflows/ci-cd.yml) and `evidence/github-actions/` show successful run #8 and verify, publish, deploy jobs. |
+| Versioned Docker Hub image tags | Verified by screenshots | `evidence/docker-hub/03-backend-sha-tags.png` and `05-frontend-sha-tags.png` show matching full `git-7352caef58c123a67a8128c1be411094b360bd0c` tags. |
+| Linux VM publicly reachable by IP on port 80 without a port suffix | Verified by browser screenshots | `http://102.37.20.21` is visible without a port suffix in `evidence/public-site/`. VM and network-rule capture remains optional supporting evidence. |
+| Successful deployment and functioning app | Verified by screenshots | `evidence/public-site/` shows saved forms; `evidence/github-actions/` shows successful deployment; `evidence/vm/05-manual-rollback-status-before.png` shows the deployed tag, actual image IDs, healthy containers, and matching API version. |
+| Documented, performed rollback with screenshot/log proof | Verified by screenshots | `evidence/vm/05-manual-rollback-status-before.png` through `07-manual-rollback-status-after-and-history.png` show the controlled rollback from `git-7352...` to `git-952463...`, changed image IDs, healthy containers and API, and history. `evidence/github-actions/05-failed-deploy-auto-restore-healthy.png` also shows an earlier automatic restore. A public UI screenshot after rollback would strengthen persistence proof. |
+| Incident report: symptom, investigation, root cause, fix/proof, design reflection | Complete | `INCIDENT_REPORT.md` documents the intentionally induced frontend startup failure, VM and GitHub investigation, Dockerfile root cause, automatic restore and later fix, controlled rollback proof, limits, and design improvement. |
+| Screenshots illustrating the build and deployment process | Prepared | Live app, GitHub Actions, Docker Hub, VM startup/history, and controlled rollback screenshots are in `evidence/`. Add a recovered public UI screenshot if available. |
+| Live demo and explanation of design choices/challenges/solutions | Technical rehearsal passed; reviewer presentation pending | `evidence/12-live-demo-rehearsal.json` records HTTP 200 for the public pages, healthy API/database, release `git-7352...`, and a newly created form found in a fresh request. `DEMO_GUIDE.md` covers the on-screen presentation, pipeline, VM status, rollback, and design reflection. |
 
-**Submission gate:** Replace the pending items with genuine captures and a completed incident report. Local build logs or commit history must not be labeled as production deployment proof.
+**Remaining evidence improvement:** A public UI screenshot taken after rollback would directly show retained form data; the VM status sequence already proves the image rollback and healthy API. The original VM text logs have not been copied, but screenshots of their output are present.

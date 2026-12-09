@@ -15,7 +15,7 @@ FormFlow is a three-tier form management app: Next.js frontend, Express/Prisma A
 | `scripts/rollback.sh` | Deploy an older known-good SHA tag |
 | `scripts/status.sh` | Show declared tag, actual container images and health |
 | `docs/phase-0-design.md` | Required design worksheet |
-| `docs/incident-report.md` | Report to complete after a real deployment incident |
+| `docs/incident-report.md` | Production failure, recovery, and design reflection with evidence |
 | `docs/evidence/README.md` | Required screenshots and command outputs |
 
 ## Architecture
@@ -64,9 +64,9 @@ Run `npm run dev` separately in `frontend/`. The local Compose override publishe
 
 On Windows, an existing local cluster in `tmp/postgres-data` can be restarted after a reboot with `powershell -ExecutionPolicy Bypass -File scripts/start-local-db.ps1`. Keep that data directory if you want to retain local forms.
 
-## Azure setup: what to do next
+## Azure deployment setup and reproduction
 
-The following steps are for **your later cloud setup**. No Azure VM, Docker Hub push, GitHub deployment, or real rollback evidence has been created by this repository preparation.
+These steps describe the deployed Azure setup and how to reproduce it. The public demo URL and production screenshots are indexed in the submission package. Deployment and rollback evidence are documented in `docs/incident-report.md`.
 
 ### 1. Create the Docker Hub repositories
 
@@ -195,7 +195,7 @@ Refresh the public page and confirm form data remains. Save screenshots of the b
 
 ### 9. Finish the capstone evidence
 
-Follow [the evidence checklist](docs/evidence/README.md). After a real deployment and rollback, complete [the incident report](docs/incident-report.md) using actual logs/screenshots and a real symptom, investigation, root cause, fix, and design reflection. Do not invent a production incident. Add the public IP and screenshots to the repository documentation before submission, then give the live demo.
+Follow [the evidence checklist](docs/evidence/README.md) and review the [completed incident report](docs/incident-report.md), which links the real deployment and rollback captures. Verify the public IP and saved forms during the live demo.
 
 ## Troubleshooting
 
